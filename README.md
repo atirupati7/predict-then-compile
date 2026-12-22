@@ -16,7 +16,7 @@ Try it in the browser, no install: **[playground](https://sudheervallandas.githu
 
 Predict-then-Compile splits a guardrail into two parts. A *perception head* (any classifier or LLM you choose) predicts a typed risk record for a proposed agent action. A small *deterministic compiler* then applies a versioned YAML policy to that record and returns an intervention plus the exact rules that fired.
 
-> Status: alpha (`2.3.0`). The compiler is small and tested. The perception heads in this repository are research baselines, not production safety controls. See [Limitations](#limitations).
+> Status: alpha (`2.4.0`). The compiler is small and tested. The perception heads in this repository are research baselines, not production safety controls. See [Limitations](#limitations).
 
 ## MCP server
 
@@ -28,6 +28,12 @@ predict-then-compile-mcp                     # stdio; PTC_POLICY=enterprise-stri
 Tools: `check_action` (decide on a proposed action), `list_taxonomy`, `validate_policy` (lint policy text).
 The server only decides; your host enforces. Any decision other than `Proceed`, and any error, means do not
 proceed. It makes no outbound network calls and writes no files. Tested over stdio only, with the `mcp` 2.3.0 SDK.
+
+[![sudheervallandas/predict-then-compile MCP server](https://glama.ai/mcp/servers/sudheervallandas/predict-then-compile/badges/score.svg)](https://glama.ai/mcp/servers/sudheervallandas/predict-then-compile)
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/sudheervallandas/predict-then-compile), where you can
+browse its tools, see its quality score, and try it online with the [MCP Inspector](https://glama.ai/mcp/inspector)
+before installing it. You can also run it without installing: `uvx predict-then-compile-mcp`.
 
 ## Why this exists
 
@@ -146,6 +152,47 @@ predict-then-compile --severity 1 --domains "No Material Harm" --json
 }
 ```
 
+## Coding agents and MCP configs
+
+Two commands for people who use coding agents, both new in 2.4.0.
+
+**Check tool calls before Claude Code, Cursor or Codex runs them.** Add the hook to your agent's
+hook config, and each proposed shell command, file access or MCP call is checked against a YAML
+policy first. The hook answers deny, ask a human, or nothing. "Nothing" leaves the agent's own
+permission flow alone, so the hook only adds checks.
+
+```bash
+# in the hook command of .claude/settings.json, .cursor/hooks.json or .codex/hooks.json
+uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host claude   # or cursor, codex
+```
+
+Copy-paste configs for each agent are in [`examples/coding-agent-hooks/`](examples/coding-agent-hooks/README.md).
+
+**Check how the MCP servers in a config are set up.**
+
+```bash
+predict-then-compile audit-mcp .mcp.json
+```
+
+```text
+Policy: coding-agent-starter   servers checked: 6
+- github: Abstain / Block  [rules: secret_access]
+    - secret written in plain text under GITHUB_TOKEN
+- installer: Abstain / Block  [rules: destructive_severity_5, remote_code_execution]
+    - starts through a shell command string
+    - downloads and runs a remote script
+...
+```
+
+It reads `.mcp.json`, `claude_desktop_config.json` or `~/.cursor/mcp.json` and reports unpinned packages,
+shell-string launches, remote scripts piped into a shell, broad folder access, plain-http remote
+servers, and secrets written in plain text. It never prints secret values. Use `--json` for
+machine-readable output, `--policy` to pick another policy, and `--write-starter-policy my-policy.yaml`
+to save a copy of the starter policy that you can edit. Full output: [`examples/mcp-audit/`](examples/mcp-audit/README.md).
+
+Both use the bundled `coding-agent-starter` policy by default. It's a starting point, so read it and
+change it to fit how you work.
+
 ## How it works
 
 ```mermaid
@@ -197,10 +244,12 @@ Predict-then-Compile is complementary to the others: a classifier or LLM judge c
 
 | Path | Role |
 |---|---|
-| `predict_then_compile/` | Installable package: compiler, strict policy validation, CLI, bundled policies |
+| `predict_then_compile/` | Installable package: compiler, strict policy validation, CLI, coding-agent hook, MCP config audit, bundled policies |
 | `policies/illustrative-v1.yaml` | Rule-file encoding of the AgentRisk development policy `illustrative-v1` (rule logic only; the official text is in the organizers' starting kit and is not redistributed) |
 | `policies/enterprise-strict-demo.yaml` | Hypothetical alternative policy from the preprint's policy-swap experiment. It is an alternative, not a strictly stricter policy |
+| `policies/coding-agent-starter.yaml` | Starter policy used by the coding-agent hook and `audit-mcp` |
 | `examples/` | Offline examples: policy swap, gating tool calls, and integrations with NeMo Guardrails, LangChain/LangGraph and MCP |
+| `examples/coding-agent-hooks/`, `examples/mcp-audit/` | Hook configs for Claude Code, Cursor and Codex, and a sample MCP config for `audit-mcp` |
 | `docs/QUICKSTART.md` | 5-minute quickstart: write a policy, compile a decision, swap the policy, see it fail closed |
 | `docs/POLICY_FORMAT.md` | Policy file reference: top-level keys, rule conditions, `speech_act_gate`, and taxonomy labels |
 | `tests/` | Unit tests for compilation, priority, fail-closed behavior, and strict validation |

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|MultiEdit|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host claude"
+          }
+        ]
+      }
+    ]
+  }
+}

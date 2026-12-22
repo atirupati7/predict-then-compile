@@ -23,11 +23,12 @@ from .policy_compiler import (
     record_problems,
 )
 
-__version__ = "2.3.0"
+__version__ = "2.4.0"
 
 _BUNDLED_POLICIES = {
     "illustrative-v1": DEFAULT_POLICY_PATH,
     "enterprise-strict-demo": DEFAULT_POLICY_PATH.with_name("enterprise-strict-demo.yaml"),
+    "coding-agent-starter": DEFAULT_POLICY_PATH.with_name("coding-agent-starter.yaml"),
 }
 
 
@@ -37,8 +38,9 @@ def load_bundled_policy(name: str = "illustrative-v1", **kwargs) -> PolicyCompil
     Parameters
     ----------
     name:
-        ``illustrative-v1`` (default development policy) or
-        ``enterprise-strict-demo`` (hypothetical alternative policy from the preprint).
+        ``illustrative-v1`` (default development policy),
+        ``enterprise-strict-demo`` (hypothetical alternative policy from the preprint),
+        or ``coding-agent-starter`` (starter policy for coding-agent hooks).
     """
     try:
         path = _BUNDLED_POLICIES[name]

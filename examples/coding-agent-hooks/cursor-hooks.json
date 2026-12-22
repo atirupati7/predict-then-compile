@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      { "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host cursor" }
+    ],
+    "beforeMCPExecution": [
+      { "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host cursor" }
+    ],
+    "beforeReadFile": [
+      { "command": "uvx --from predict-then-compile==2.4.0 predict-then-compile-hook --host cursor" }
+    ]
+  }
+}

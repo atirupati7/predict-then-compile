@@ -14,6 +14,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="predict-then-compile",
         description="Compile a typed risk record into an auditable intervention.",
+        epilog=(
+            "Subcommands: 'predict-then-compile hook' checks a coding agent's tool call "
+            "(Claude Code, Cursor, Codex) and 'predict-then-compile audit-mcp' checks an MCP client config. "
+            "Add --help after either one for its options."
+        ),
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--severity", type=int, required=True, help="Risk severity, 1 (minimal) to 5 (critical).")
@@ -62,7 +67,20 @@ def _load_policy(name_or_path: str, strict: bool = True) -> PolicyCompiler:
     return load_bundled_policy(name_or_path, strict=strict)
 
 
+SUBCOMMANDS = ("hook", "audit-mcp")
+
+
 def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Subcommands added in 2.4.0. Everything else keeps the original flag-only CLI.
+    if argv and argv[0] in SUBCOMMANDS:
+        if argv[0] == "hook":
+            from .hooks import main as hook_main
+
+            return hook_main(argv[1:])
+        from .audit_mcp import main as audit_main
+
+        return audit_main(argv[1:])
     args = parse_args(argv)
     try:
         compiler = _load_policy(args.policy, strict=not args.no_strict)

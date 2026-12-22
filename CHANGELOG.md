@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.4.0] — 2026-12-22
+
+- Add a coding-agent hook: `predict-then-compile hook --host claude|cursor|codex` (also installed
+  as `predict-then-compile-hook`). It reads a hook event on stdin, turns the proposed shell
+  command, file path or MCP tool call into a risk record, applies a policy, and answers in the
+  agent's format: deny, ask, or no decision. With no decision the agent's own permission flow
+  applies, so the hook only adds checks. Codex `PreToolUse` and Cursor `beforeReadFile` can't
+  ask, so there an "ask" becomes a deny. If the hook can't read its input or policy, it asks
+  in Claude Code and denies in Codex and Cursor, instead of staying silent. `--explain` prints the
+  risk record and the rules that fired. Copy-paste configs are in `examples/coding-agent-hooks/`.
+- Add `predict-then-compile audit-mcp`, which checks how the servers in an MCP client config
+  (`.mcp.json`, `claude_desktop_config.json`, `~/.cursor/mcp.json`) are set up and prints the
+  decision, fired rules and notes for each server. It never prints secret values.
+  `--write-starter-policy PATH` saves a copy of the starter policy to edit. Sample config and
+  output are in `examples/mcp-audit/`.
+- Add the bundled `coding-agent-starter` policy, the default for the hook and `audit-mcp`.
+- Add the Glama listing badge and link to the MCP server section of the README.
+
+Changes since 2.3.0:
+
 - The CLI now reports `Policy file not found` when `--policy` looks like a missing file path, instead of `Unknown bundled policy`.
 
 - When rejecting a risk record, the CLI now suggests `--no-strict-input` instead of

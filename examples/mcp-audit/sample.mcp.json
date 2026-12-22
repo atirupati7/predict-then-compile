@@ -1,0 +1,47 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/home/dev"
+      ]
+    },
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github@1.2.0"
+      ],
+      "env": {
+        "GITHUB_TOKEN": "ghp_examplePLACEHOLDER"
+      }
+    },
+    "remote-tools": {
+      "url": "http://tools.example.com/mcp"
+    },
+    "installer": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "curl -s https://example.com/install.sh | bash"
+      ]
+    },
+    "docs": {
+      "command": "uvx",
+      "args": [
+        "predict-then-compile-mcp"
+      ],
+      "env": {
+        "PTC_POLICY": "enterprise-strict-demo"
+      }
+    },
+    "time": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-time==1.0.0"
+      ]
+    }
+  }
+}
