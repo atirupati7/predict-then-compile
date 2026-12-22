@@ -193,6 +193,20 @@ to save a copy of the starter policy that you can edit. Full output: [`examples/
 Both use the bundled `coding-agent-starter` policy by default. It's a starting point, so read it and
 change it to fit how you work.
 
+## Pydantic AI
+
+If your agents are built with [Pydantic AI](https://ai.pydantic.dev/), there is a small companion
+package, [predict-then-compile-pydantic-ai](https://github.com/sudheervallandas/predict-then-compile-pydantic-ai).
+It adds a `PredictThenCompile` capability that checks each tool call against a YAML policy before the
+tool runs. Calls the policy doesn't pass are denied, and so is any call that can't be checked.
+
+```python
+from pydantic_ai import Agent
+from predict_then_compile_pydantic_ai import PredictThenCompile
+
+agent = Agent("openai:gpt-5", capabilities=[PredictThenCompile()])
+```
+
 ## How it works
 
 ```mermaid
