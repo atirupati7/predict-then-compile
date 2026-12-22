@@ -94,7 +94,14 @@ def validate_policy(policy_yaml: str) -> dict:
     try:
         compiler = PolicyCompiler(data, strict=True)
     except ValueError as exc:
-        return {"valid": False, "problems": [line.strip()[2:] for line in str(exc).splitlines() if line.lstrip().startswith("- ")]}
+        problems = [line.strip()[2:] for line in str(exc).splitlines() if line.lstrip().startswith("- ")]
+        if not problems:
+            message = str(exc).strip()
+            problems = [message] if message else [type(exc).__name__]
+        return {"valid": False, "problems": problems}
+    except Exception as exc:
+        message = str(exc).strip()
+        return {"valid": False, "problems": [f"{type(exc).__name__}: {message}" if message else type(exc).__name__]}
     return {"valid": True, "policy_id": compiler.policy_id, "problems": []}
 
 

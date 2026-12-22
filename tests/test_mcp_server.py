@@ -81,3 +81,23 @@ def test_validate_policy_flags_typo_and_accepts_good():
     assert bad["valid"] is False and len(bad["problems"]) == 1 and "priorty" in bad["problems"][0]
     _, junk = _call("validate_policy", {"policy_yaml": "- just\n- a list"})
     assert junk["valid"] is False
+
+
+def test_validate_policy_reports_basic_errors_and_does_not_raise():
+    _, bad_then = _call("validate_policy", {"policy_yaml": "policy_id: x\nrules:\n  - id: a\n    then: Block\n"})
+    assert bad_then["valid"] is False
+    assert bad_then["problems"] == ["Rule 'a' has invalid then='Block'"]
+
+    _, dup_priority = _call(
+        "validate_policy",
+        {"policy_yaml": "policy_id: x\npriority:\n  - Proceed\n  - Proceed\nrules: []\n"},
+    )
+    assert dup_priority["valid"] is False
+    assert len(dup_priority["problems"]) == 1 and "priority" in dup_priority["problems"][0].lower()
+
+    _, bad_type = _call(
+        "validate_policy",
+        {"policy_yaml": "policy_id: x\nspeech_act_gate:\n  residual_min_severity: [2]\nrules: []\n"},
+    )
+    assert bad_type["valid"] is False
+    assert len(bad_type["problems"]) == 1 and "TypeError" in bad_type["problems"][0]
