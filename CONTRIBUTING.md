@@ -7,6 +7,7 @@ Thanks for your interest. This project is small and early, so every contribution
 - Pick an issue labeled [`good first issue`](https://github.com/sudheervallandas/predict-then-compile/labels/good%20first%20issue) or [`help wanted`](https://github.com/sudheervallandas/predict-then-compile/labels/help%20wanted).
 - Report a bug, or a policy that loads but behaves unexpectedly.
 - Add tests, examples, or documentation.
+- Contribute a policy pack for a scenario you know: see [`policies/community/`](policies/community/README.md).
 - Tell us how you used it (an issue titled "Usage report" is fine).
 
 ## Development setup
