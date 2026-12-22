@@ -43,6 +43,18 @@ def test_unknown_policy_name_exits_2_with_error_on_stderr(capsys, extra):
     assert captured.out == ""
 
 
+@pytest.mark.parametrize(
+    "policy",
+    ["policies/foo.yaml", "policies" + chr(92) + "foo.yaml", "foo.yaml", "foo.yml", "foo.json"],
+)
+def test_missing_policy_file_exits_2_with_error_on_stderr(capsys, policy):
+    assert cli_main(RECORD + ["--policy", policy]) == 2
+    captured = capsys.readouterr()
+    assert f"Policy file not found: {policy}" in captured.err
+    assert "Unknown bundled policy" not in captured.err
+    assert captured.out == ""
+
+
 @pytest.mark.parametrize("extra", [[], ["--json"]])
 def test_invalid_record_suggests_cli_flag(capsys, extra):
     assert cli_main(["--severity", "9", "--domains", "Financial / Assets"] + extra) == 2

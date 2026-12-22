@@ -55,6 +55,10 @@ def _load_policy(name_or_path: str, strict: bool = True) -> PolicyCompiler:
     path = Path(name_or_path)
     if path.exists():
         return PolicyCompiler.from_file(path, strict=strict)
+    if (
+        any(sep in name_or_path for sep in ("/", "\\")) or name_or_path.endswith((".yaml", ".yml", ".json"))
+    ):
+        raise FileNotFoundError(f"Policy file not found: {name_or_path}")
     return load_bundled_policy(name_or_path, strict=strict)
 
 
