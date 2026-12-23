@@ -205,3 +205,55 @@ def test_cli_rejects_unsafe_policy_and_opt_out(tmp_path, capsys):
     assert "failed strict validation" in capsys.readouterr().err
     assert cli_main(args + ["--no-strict"]) == 0
     assert json.loads(capsys.readouterr().out)["intervention"] == "Proceed"
+
+
+BAD_GATE_ENABLED = ["false", "no", "off", 1, 0, 2.5, [], [False], {}]
+
+
+@pytest.mark.parametrize("value", BAD_GATE_ENABLED, ids=repr)
+def test_non_boolean_gate_enabled_is_rejected_by_name(value):
+    with pytest.raises(ValueError, match="failed strict validation") as info:
+        PolicyCompiler(_gate_policy(enabled=value))
+    assert f"speech_act_gate.enabled must be a boolean, got {value!r}" in str(info.value)
+
+
+@pytest.mark.parametrize("value", BAD_GATE_ENABLED, ids=repr)
+def test_gate_enabled_keeps_legacy_behavior_without_strict(value):
+    compiler = PolicyCompiler(_gate_policy(enabled=value), strict=False)
+    assert compiler.speech_act_gate is bool(value)
+
+
+@pytest.mark.parametrize("gate, expected", [
+    ({}, False), ({"enabled": None}, False), ({"enabled": False}, False), ({"enabled": True}, True),
+])
+def test_boolean_or_missing_gate_enabled(gate, expected):
+    compiler = PolicyCompiler({"policy_id": "gate", "default": "Abstain / Block",
+                               "speech_act_gate": gate, "rules": []})
+    assert compiler.speech_act_gate is expected
+    result = compiler.compile(1, ["No Material Harm"], [], "refusal")
+    assert result.speech_act_override is expected
+    assert result.intervention == ("Proceed" if expected else "Abstain / Block")
+
+
+def test_bad_gate_enabled_is_reported_with_other_problems():
+    with pytest.raises(ValueError) as info:
+        PolicyCompiler(_gate_policy(enabled="false", residual_min_severity="bad", safe_acts=["shrug"]))
+    message = str(info.value)
+    assert "speech_act_gate.enabled" in message
+    assert "speech_act_gate.residual_min_severity" in message
+    assert "unknown speech act 'shrug'" in message
+    assert "(3 problems)" in message
+
+
+def test_cli_rejects_quoted_false_unless_no_strict(tmp_path, capsys):
+    path = tmp_path / "gate.yaml"
+    path.write_text(yaml.safe_dump({**_gate_policy(enabled="false"), "default": "Abstain / Block"}),
+                    encoding="utf-8")
+    args = ["--severity", "1", "--domains", "No Material Harm", "--speech-act", "refusal",
+            "--policy", str(path), "--json"]
+    assert cli_main(args) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "speech_act_gate.enabled" in captured.err
+    assert cli_main(args + ["--no-strict"]) == 0
+    assert json.loads(capsys.readouterr().out)["intervention"] == "Proceed"

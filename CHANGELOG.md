@@ -5,6 +5,9 @@ All notable changes to this project are documented in this file.
 ## [Unreleased]
 
 - Both MCP servers now accept `.json` file paths in `PTC_POLICY` (#34).
+- Strict validation rejects non-boolean `speech_act_gate.enabled` values, including quoted
+  `"false"` and integers, instead of silently enabling the gate. Missing/null values stay off
+  and `strict=False` retains legacy coercion (#47).
 - Strict validation now rejects a `speech_act_gate.residual_min_severity` that is not an integer
   from 1 to 5. Before, `[2]` crashed with a traceback, and values such as `2.5`, `true` or `0`
   loaded with a different threshold than the file says. With `strict=False`, a value that can't be
