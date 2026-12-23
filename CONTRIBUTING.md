@@ -37,6 +37,8 @@ Python 3.9 or later is supported. Please do not use syntax that needs a newer ve
 1. Fork the repository and create a branch from `main`.
 2. Make a focused change with tests.
 3. Run `pytest`. If you touched packaging, also run `python -m build && twine check dist/*`.
+   CI runs the tests on Python 3.9 to 3.13 and type-checks the package with `mypy predict_then_compile`,
+   so it's worth running mypy locally too if you changed code under `predict_then_compile/`.
 4. Open a pull request and fill in the template. Link the issue it closes.
 
 Maintainers aim to respond within a week. Small, focused pull requests are reviewed fastest.
@@ -44,6 +46,10 @@ Maintainers aim to respond within a week. Small, focused pull requests are revie
 ## AI-assisted contributions
 
 You may use AI tools, but you are responsible for the result. Please read and test what you submit, and say so in the pull request if a tool wrote a substantial part.
+
+## Security issues
+
+Please don't report a suspected vulnerability in a public issue. [SECURITY.md](SECURITY.md) explains how to report one privately.
 
 ## Questions
 
