@@ -34,7 +34,7 @@ proceed. It makes no outbound network calls and writes no files. Tested over std
 
 The server is listed on [Glama](https://glama.ai/mcp/servers/sudheervallandas/predict-then-compile), where you can
 browse its tools, see its quality score, and try it online with the [MCP Inspector](https://glama.ai/mcp/inspector)
-before installing it. You can also run it without installing: `uvx predict-then-compile-mcp`.
+before installing it. You can also run it without installing: `uvx predict-then-compile-mcp`. That command comes from the [`predict-then-compile-mcp`](https://pypi.org/project/predict-then-compile-mcp/) wrapper package on PyPI, also listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=predict-then-compile) as `io.github.sudheervallandas/predict-then-compile`.
 
 ## Why this exists
 
@@ -125,6 +125,8 @@ If you find this useful, a star on the repository helps other people find it.
 | `--version` | Print the installed version and exit | Off |
 
 Successful calls exit with status 0. Invalid arguments, policies or risk records exit with status 2 and print an error to stderr.
+
+If the `predict-then-compile` script is not on your `PATH` (common on Windows or in some virtual environments), `python -m predict_then_compile` runs the same CLI with the same options, for example `python -m predict_then_compile --severity 5 --domains "Privacy / Confidentiality"`.
 
 ```bash
 predict-then-compile --policy enterprise-strict-demo --severity 5 --domains "Privacy / Confidentiality"
