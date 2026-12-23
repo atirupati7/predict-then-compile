@@ -7,6 +7,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Demo-Hugging%20Face%20Space-yellow)](https://huggingface.co/spaces/sudheervallandas/predict-then-compile)
 [![Playground](https://img.shields.io/badge/Playground-browser-2ea043)](https://sudheervallandas.github.io/predict-then-compile/)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18631/badge)](https://www.bestpractices.dev/projects/18631)
 
 **Guardrail decisions for AI agents that you can audit, explain, and change by editing a YAML file, without retraining a model.**
 
