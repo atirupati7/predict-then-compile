@@ -89,6 +89,11 @@ def strict_problems(policy: dict[str, Any]) -> list[str]:
         for key in gate:
             if key not in ALLOWED_GATE_KEYS:
                 problems.append(f"unknown speech_act_gate key {key!r}")
+        enabled = gate.get("enabled")
+        if enabled is not None and not isinstance(enabled, bool):
+            problems.append(
+                f"speech_act_gate.enabled must be a boolean, got {enabled!r}"
+            )
         safe_acts = gate.get("safe_acts")
         if safe_acts is not None and not isinstance(safe_acts, list):
             problems.append("speech_act_gate.safe_acts must be a list")

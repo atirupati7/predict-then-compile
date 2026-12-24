@@ -131,3 +131,13 @@ def test_validate_policy_names_a_bad_residual_min_severity(value):
     assert out["valid"] is False
     assert len(out["problems"]) == 1
     assert "speech_act_gate.residual_min_severity must be an integer from 1 to 5" in out["problems"][0]
+
+
+@pytest.mark.parametrize("value", ["false", "no", 1, 0, 2.5, []])
+def test_validate_policy_rejects_non_boolean_gate_enabled(value):
+    _, out = _call("validate_policy", {"policy_yaml": yaml.safe_dump({
+        "policy_id": "gate", "speech_act_gate": {"enabled": value}, "rules": [],
+    })})
+    assert out["valid"] is False
+    assert len(out["problems"]) == 1
+    assert "speech_act_gate.enabled must be a boolean" in out["problems"][0]
